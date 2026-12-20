@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --brand: #0D5C58;
+  --brand-dark: #094340;
+  --surface: #FAF9F7;
+  --sand: #F2ECE4;
+  --gold: #C89B3C;
+}
+
+body {
+  background-color: var(--surface);
+  color: #0f172a;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-display {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+/* Custom Leaflet price pill markers */
+.lumina-price-marker {
+  background: transparent;
+  border: none;
+}
+
+.lumina-price-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1.5px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+  white-space: nowrap;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.lumina-price-pill:hover,
+.lumina-price-pill.active {
+  background: #0D5C58;
+  color: #ffffff;
+  border-color: #0D5C58;
+  transform: scale(1.1);
+  z-index: 999;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: 240px !important;
+}
