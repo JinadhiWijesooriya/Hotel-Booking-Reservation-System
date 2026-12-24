@@ -13,6 +13,7 @@ import {
   Menu,
   Sparkles,
   User as UserIcon,
+  Users,
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -28,6 +29,7 @@ export function Navbar() {
   const navItems = [
     { href: "/", label: tr("discover"), icon: Compass },
     { href: "/blogs", label: "Blogs", icon: BookOpen },
+    { href: "/bloggers", label: "Bloggers", icon: Users },
     { href: "/planner", label: tr("aiPlanner"), icon: Sparkles },
     { href: "/account", label: tr("myTrips"), icon: UserIcon },
     { href: "/host", label: "Host Portal", icon: Building2 },

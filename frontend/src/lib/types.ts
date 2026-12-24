@@ -98,6 +98,24 @@ export interface HotelBlogPost {
   published_at: string;
 }
 
+export interface BloggerSummary {
+  slug: string;
+  name: string;
+  role: string;
+  avatar: string;
+  bio: string;
+  post_count: number;
+  total_likes: number;
+  cities: string[];
+  tags: string[];
+  cover_image: string;
+  latest_post_title?: string;
+}
+
+export interface BloggerDetail extends BloggerSummary {
+  posts: HotelBlogPost[];
+}
+
 export interface Hotel {
   id: number;
   name: string;

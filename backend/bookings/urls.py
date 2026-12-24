@@ -17,6 +17,8 @@ urlpatterns = [
     # Travel Bloggers & Stories
     path("blogs/", views.blogs_list_create, name="blogs-list"),
     path("blogs/<int:pk>/like/", views.blog_like_view, name="blog-like"),
+    path("bloggers/", views.bloggers_list_view, name="bloggers-list"),
+    path("bloggers/<slug:slug>/", views.blogger_detail_view, name="blogger-detail"),
     # Bookings, Modifications, Payments & Invoice
     path("bookings/quote/", views.price_quote, name="booking-quote"),
     path("bookings/", views.bookings_view, name="bookings"),

@@ -411,7 +411,12 @@ export default function HotelDetailPage() {
                     <div className="flex-1 min-w-0 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center gap-2 text-[11px] font-semibold text-[#0D5C58]">
-                          <span>{post.author_name}</span>
+                          <Link
+                            href={`/bloggers/${post.author_name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
+                            className="hover:underline"
+                          >
+                            {post.author_name}
+                          </Link>
                           <span className="text-slate-400">·</span>
                           <span className="text-slate-500 font-normal">{post.author_role}</span>
                         </div>

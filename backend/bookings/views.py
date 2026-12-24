@@ -362,6 +362,100 @@ def blog_like_view(_request, pk):
     return Response({"id": post.id, "likes_count": post.likes_count})
 
 
+def _build_blogger_profiles():
+    """Aggregates blogger profiles from published HotelBlogPost records."""
+    bios = {
+        "camille-laurent": "Paris-based design editor spotlighting boutique architecture, limestone townhouses, and quiet Left Bank sanctuaries.",
+        "kenji-sato": "Architectural journalist documenting serene ryokans, modernist city towers, and craftsmanship across Asia.",
+        "maya-nair": "Slow-travel writer curating wellness retreats, rainforest villas, and restorative escapes around the world.",
+        "nikos-papadopoulos": "Culinary traveler exploring coastal vineyards, Aegean cliffside suites, and unforgettable regional kitchens.",
+    }
+    posts = HotelBlogPost.objects.select_related("hotel").all().order_by("-published_at")
+    grouped = {}
+    for p in posts:
+        b_slug = slugify(p.author_name) or "guest-blogger"
+        entry = grouped.get(b_slug)
+        if not entry:
+            entry = {
+                "slug": b_slug,
+                "name": p.author_name,
+                "role": p.author_role or "Travel Blogger",
+                "avatar": p.author_avatar or "",
+                "bio": bios.get(
+                    b_slug,
+                    f"LuminaStay contributor sharing firsthand hotel stories, design notes, and local guides.",
+                ),
+                "post_count": 0,
+                "total_likes": 0,
+                "cities": [],
+                "tags": [],
+                "cover_image": p.cover_image or (p.hotel.images[0] if p.hotel.images else ""),
+                "posts": [],
+            }
+            grouped[b_slug] = entry
+        entry["post_count"] += 1
+        entry["total_likes"] += p.likes_count
+        if p.hotel.city not in entry["cities"]:
+            entry["cities"].append(p.hotel.city)
+        for tag in (p.tags or []):
+            if tag not in entry["tags"]:
+                entry["tags"].append(tag)
+        entry["posts"].append(p)
+    return grouped
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def bloggers_list_view(request):
+    grouped = _build_blogger_profiles()
+    q = (request.query_params.get("q") or "").strip().lower()
+    items = []
+    for entry in grouped.values():
+        if q and q not in entry["name"].lower() and q not in entry["role"].lower() and not any(q in c.lower() for c in entry["cities"]):
+            continue
+        items.append(
+            {
+                "slug": entry["slug"],
+                "name": entry["name"],
+                "role": entry["role"],
+                "avatar": entry["avatar"],
+                "bio": entry["bio"],
+                "post_count": entry["post_count"],
+                "total_likes": entry["total_likes"],
+                "cities": entry["cities"],
+                "tags": entry["tags"][:5],
+                "cover_image": entry["cover_image"],
+                "latest_post_title": entry["posts"][0].title if entry["posts"] else "",
+            }
+        )
+    items.sort(key=lambda x: (x["post_count"], x["total_likes"]), reverse=True)
+    return Response(items)
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def blogger_detail_view(_request, slug):
+    grouped = _build_blogger_profiles()
+    entry = grouped.get(slug)
+    if not entry:
+        return Response({"detail": "Blogger not found."}, status=status.HTTP_404_NOT_FOUND)
+    return Response(
+        {
+            "slug": entry["slug"],
+            "name": entry["name"],
+            "role": entry["role"],
+            "avatar": entry["avatar"],
+            "bio": entry["bio"],
+            "post_count": entry["post_count"],
+            "total_likes": entry["total_likes"],
+            "cities": entry["cities"],
+            "tags": entry["tags"],
+            "cover_image": entry["cover_image"],
+            "posts": HotelBlogPostSerializer(entry["posts"], many=True).data,
+        }
+    )
+
+
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
 def add_hotel_review(request, pk):
